@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nikhil Arena</title>
+<style>
+:root{--bg:#f4f1ff;--card:#fff;--text:#1d1b2e;--muted:#6b6880;--accent:#6c4cff;--win:#1a9d5c;--lose:#d6384b;--draw:#c28a00;--line:#e2ddf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13111f;--card:#1e1b30;--text:#f0eeff;--muted:#9a96b8;--accent:#8f78ff;--win:#3ddc97;--lose:#ff6b7d;--draw:#f2c14e;--line:#332f4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13111f;--card:#1e1b30;--text:#f0eeff;--muted:#9a96b8;--accent:#8f78ff;--win:#3ddc97;--lose:#ff6b7d;--draw:#f2c14e;--line:#332f4d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+main{max-width:640px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{margin:6px 0;font-size:1.7rem}
+.ico{border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:1.1rem;padding:6px 10px;cursor:pointer;margin-left:4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 14px}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.grp input{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;width:120px}
+.pill{border:1px solid var(--line);background:transparent;color:var(--text);padding:6px 11px;border-radius:99px;cursor:pointer;font-size:.82rem}
+.pill.on{background:var(--accent);color:hsl(0, 0%, 100%);border-color:var(--accent)}
+.pws{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pw{border:2px dashed var(--line);background:transparent;color:var(--text);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:.85rem}
+.pw.armed{border:2px solid var(--accent);background:var(--accent);color:#fff}
+.pw:disabled{opacity:.4;cursor:default}
+.score{display:flex;justify-content:space-around;text-align:center}
+.score b{display:block;font-size:2.2rem}
+.score span{color:var(--muted);font-size:.8rem}
+.arena{display:flex;align-items:center;justify-content:space-around;padding:10px 0;min-height:150px}
+.hand{font-size:4.5rem;text-align:center}
+.hand small{display:block;font-size:.75rem;color:var(--muted);margin-top:4px}
+.shake{animation:sh .25s infinite alternate}
+@keyframes sh{from{transform:translateY(-14px) rotate(-8deg)}to{transform:translateY(10px) rotate(8deg)}}
+.vs{font-weight:700;color:var(--muted)}
+#msg{text-align:center;font-size:1.15rem;font-weight:700;min-height:1.6em;margin:4px 0}
+#barw{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}
+#bar{height:100%;width:0;background:var(--accent)}
+.win{color:var(--win)}.lose{color:var(--lose)}.draw{color:var(--draw)}
+.choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ch{width:92px;padding:10px 4px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;cursor:pointer;font-size:2rem;text-align:center}
+.ch small{display:block;font-size:.72rem;color:var(--muted)}
+.ch:hover:not(:disabled){border-color:var(--accent);transform:translateY(-3px)}
+.ch:disabled{opacity:.5;cursor:default}
+.stats{display:flex;justify-content:space-around;font-size:.85rem;color:var(--muted);text-align:center}
+.stats b{color:var(--text);font-size:1.2rem}
+h3{margin:0 0 8px;font-size:.95rem}
+.br{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem}
+.br span{width:26px}
+.br i{display:block;height:10px;background:var(--accent);border-radius:5px;min-width:2px}
+.br em{color:var(--muted);font-style:normal}
+#ach{display:flex;flex-wrap:wrap;gap:8px}
+#ach span{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;opacity:.35;filter:grayscale(1)}
+#ach span.got{opacity:1;filter:none;border-color:var(--accent)}
+#hist{display:flex;flex-wrap:wrap;gap:6px;font-size:.85rem}
+#hist span{padding:3px 8px;border-radius:8px;border:1px solid var(--line)}
+.rules{font-size:.8rem;color:var(--muted);line-height:1.6}
+.over{position:fixed;inset:0;background:rgba(10,8,25,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.over.show{display:flex}
+.over .box{background:var(--card);border-radius:18px;padding:26px;text-align:center;max-width:320px;width:100%}
+.over h2{margin:0 0 8px;font-size:1.5rem}
+.go{margin-top:14px;background:var(--accent);color:#fff;border:0;padding:10px 22px;border-radius:99px;font-size:1rem;cursor:pointer}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:10}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);background:var(--accent);color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;transition:transform .3s;z-index:11}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>✊ Nikhil Arena ✋</h1><div><button class="ico" id="snd">🔊</button><button class="ico" id="thm">🌓</button></div></div>
+<p class="sub">Rock Paper Scissors, ab aur advanced: power-ups, Expert AI, 2 player, Blitz aur achievements</p>
+
+<div class="card opts">
+  <div class="grp">Naam:<input id="nm" maxlength="12" placeholder="Tumhara naam"></div>
+  <div class="grp">Mode:<button class="pill on" data-k="mode" data-v="3">Classic</button><button class="pill" data-k="mode" data-v="5">Advanced (5)</button></div>
+  <div class="grp">Saamne:<button class="pill on" data-k="opp" data-v="easy">Easy</button><button class="pill" data-k="opp" data-v="hard">Hard</button><button class="pill" data-k="opp" data-v="expert">Expert</button><button class="pill" data-k="opp" data-v="2p">2 Player</button></div>
+  <div class="grp">Jeet tak:<button class="pill" data-k="goal" data-v="2">2</button><button class="pill on" data-k="goal" data-v="3">3</button><button class="pill" data-k="goal" data-v="4">4</button><button class="pill" data-k="goal" data-v="5">5</button></div>
+  <div class="grp">Blitz ⏱ (3 sec):<button class="pill on" data-k="blitz" data-v="0">Off</button><button class="pill" data-k="blitz" data-v="1">On</button></div>
+</div>
+
+<div class="card pws" id="pwc">
+  <button class="pw" id="pwS">🛡️ Shield: haar ko draw banao</button>
+  <button class="pw" id="pwD">⚡ Double: jeet par 2 point</button>
+</div>
+
+<div class="card">
+  <div class="score">
+    <div><b id="ps">0</b><span id="l1">Tum</span></div>
+    <div><b id="ds">0</b><span>Draw</span></div>
+    <div><b id="cs">0</b><span id="l2">Computer</span></div>
+  </div>
+  <div class="arena">
+    <div class="hand"><span id="pe">❔</span><small id="pl"></small></div>
+    <div class="vs">VS</div>
+    <div class="hand"><span id="ce">❔</span><small id="cl"></small></div>
+  </div>
+  <div id="msg"></div>
+  <div id="barw"><div id="bar"></div></div>
+</div>
+
+<div class="card"><div class="choices" id="choices"></div></div>
+
+<div class="card stats">
+  <div>Streak<br><b id="st">0</b></div>
+  <div>Best streak<br><b id="bs">0</b></div>
+  <div>Series jeeti<br><b id="sw">0</b></div>
+  <div>Rounds<br><b id="sg">0</b></div>
+  <div>Win rate<br><b id="sr">0%</b></div>
+</div>
+
+<div class="card"><h3>📊 Tumhari pasandida moves</h3><div id="bars"></div></div>
+<div class="card"><h3>🏅 Achievements</h3><div id="ach"></div></div>
+<div class="card"><h3>🕘 Pichhle rounds</h3><div id="hist"><span>History yahan dikhegi</span></div></div>
+<div class="card rules" id="rules"></div>
+</main>
+
+<div class="over" id="over"><div class="box"><h2 id="oh"></h2><p id="op"></p><button class="go" id="again">Phir se khelo</button></div></div>
+<canvas id="cf"></canvas>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const M={rock:{e:"✊",n:"Rock",b:["scissors","lizard"]},paper:{e:"✋",n:"Paper",b:["rock","spock"]},scissors:{e:"✌️",n:"Scissors",b:["paper","lizard"]},lizard:{e:"🦎",n:"Lizard",b:["paper","spock"]},spock:{e:"🖖",n:"Spock",b:["rock","scissors"]}};
+const ACH={first:["🥇","Pehli Jeet"],s5:["🔥","5 ki Streak"],expert:["🧠","Expert ko Haraya"],perfect:["💎","Perfect Series"],g25:["🎯","25 Rounds"],dbl:["⚡","Double Dhamaka"]};
+let D={best:0,series:0,games:0,wins:0,moves:{},ach:{},name:"",sound:true};
+try{Object.assign(D,JSON.parse(localStorage.getItem("rps2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("rps2",JSON.stringify(D))}catch(e){}};
+const S={mode:"3",opp:"easy",goal:"3",blitz:"0",p:0,c:0,d:0,streak:0,busy:false,hist:[],f:{},t1:{},t2:{},hasS:true,hasD:true,armS:false,armD:false,p1:null,phase:"p1",timer:null};
+
+const moves=()=>S.mode==="3"?["rock","paper","scissors"]:Object.keys(M);
+const beats=(a,b)=>M[a].b.includes(b);
+const nm1=()=>S.opp==="2p"?"Player 1":(D.name||"Tum");
+const nm2=()=>S.opp==="2p"?"Player 2":"Computer";
+
+/* sound */
+let AC;
+function tone(f,d,ty,at,v){if(!D.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(at||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sWin=()=>{tone(523,.15,"triangle");tone(659,.15,"triangle",.12);tone(784,.3,"triangle",.24)};
+const sLose=()=>{tone(300,.2,"sawtooth",0,.08);tone(200,.35,"sawtooth",.15,.08)};
+const sDraw=()=>tone(400,.18,"sine");
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+function unlock(k){if(D.ach[k])return;D.ach[k]=1;save();toast("🏅 Achievement: "+ACH[k][1]);tone(880,.2,"square",.3,.06)}
+
+function confetti(){const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:Math.random()*4-2,vy:Math.random()*3+2,s:Math.random()*8+4,r:Math.random()*6,c:"hsl("+Math.random()*360+",85%,60%)"}));
+ let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<220)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* AI */
+function bump(o,k,dec){if(dec)for(const x in o)o[x]*=dec;o[k]=(o[k]||0)+1}
+function learn(pm){const h=S.hist,l1=h[h.length-1],l2=h[h.length-2],ex=S.opp==="expert";
+ if(l1){S.t1[l1]=S.t1[l1]||{};bump(S.t1[l1],pm,ex?.85:0)}
+ if(l2){const k=l2+"|"+l1;S.t2[k]=S.t2[k]||{};bump(S.t2[k],pm,.85)}
+ bump(S.f,pm,0);h.push(pm)}
+function aiPick(){const ms=moves(),rnd=()=>ms[Math.random()*ms.length|0];
+ if(S.opp==="easy"||!S.hist.length)return rnd();
+ const h=S.hist,l1=h[h.length-1],l2=h[h.length-2];let src=null;
+ if(S.opp==="expert"&&l2)src=S.t2[l2+"|"+l1];
+ if(!src||!Object.keys(src).length)src=S.t1[l1];
+ if(!src||Object.keys(src).length<2)src=S.f;
+ let pred=null,top=-1;ms.forEach(m=>{const v=(src[m]||0)+Math.random()*.3;if(v>top){top=v;pred=m}});
+ const cs=ms.filter(m=>beats(m,pred));return cs.length?cs[Math.random()*cs.length|0]:rnd()}
+
+/* UI helpers */
+function setHand(side,e,mv){$(side+"e").textContent=e;$(side+"l").textContent=(side==="p"?nm1():nm2())+(mv?" · "+mv:"")}
+function setMsg(t,c){$("msg").textContent=t;$("msg").className=c||""}
+function lock(v){document.querySelectorAll(".ch").forEach(b=>b.disabled=v)}
+function shake(on){$("pe").classList.toggle("shake",on);$("ce").classList.toggle("shake",on)}
+function clearTimer(){clearTimeout(S.timer);const b=$("bar");b.style.transition="none";b.style.width="0"}
+function startTimer(){clearTimer();if(S.blitz!=="1"||S.busy)return;
+ requestAnimationFrame(()=>{const b=$("bar");b.style.width="100%";requestAnimationFrame(()=>{b.style.transition="width 3s linear";b.style.width="0"})});
+ S.timer=setTimeout(()=>{const ms=moves();play(ms[Math.random()*ms.length|0])},3000)}
+
+function renderPw(){const vs=S.opp!=="2p";$("pwc").style.display=vs?"flex":"none";
+ $("pwS").disabled=!S.hasS;$("pwD").disabled=!S.hasD;
+ $("pwS").classList.toggle("armed",S.armS);$("pwD").classList.toggle("armed",S.armD)}
+function renderStats(){const tot=Object.values(D.moves).reduce((a,b)=>a+b,0)||1;
+ $("sg").textContent=D.games;$("sr").textContent=D.games?Math.round(D.wins/D.games*100)+"%":"0%";
+ $("bars").innerHTML=Object.keys(M).map(k=>{const v=D.moves[k]||0;return '<div class="br"><span>'+M[k].e+'</span><i style="width:'+Math.round(v/tot*70)+'%"></i><em>'+v+'</em></div>'}).join("");
+ $("ach").innerHTML=Object.keys(ACH).map(k=>'<span class="'+(D.ach[k]?"got":"")+'">'+ACH[k][0]+" "+ACH[k][1]+"</span>").join("")}
+function render(){
+ $("choices").innerHTML=moves().map((m,i)=>'<button class="ch" data-m="'+m+'">'+M[m].e+"<small>"+(i+1)+". "+M[m].n+"</small></button>").join("");
+ $("choices").querySelectorAll(".ch").forEach(b=>b.onclick=()=>play(b.dataset.m));
+ $("rules").innerHTML="<b>Rules:</b><br>"+moves().map(m=>M[m].e+" "+M[m].n+" haraata hai "+M[m].b.filter(x=>moves().includes(x)).map(x=>M[x].e+" "+M[x].n).join(" aur ")).join("<br>")+"<br><br><b>Power-ups:</b> har series mein Shield aur Double sirf ek baar. Round se pehle dabao, jab condition hogi tab apne aap use ho jayega.";
+ $("ps").textContent=S.p;$("cs").textContent=S.c;$("ds").textContent=S.d;
+ $("l1").textContent=nm1();$("l2").textContent=nm2();
+ $("st").textContent=S.streak;$("bs").textContent=D.best;$("sw").textContent=D.series;
+ $("snd").textContent=D.sound?"🔊":"🔇";renderPw();renderStats()}
+
+/* game flow */
+function play(pm){
+ if(S.busy||$("over").classList.contains("show"))return;
+ clearTimer();tone(600,.05);
+ if(S.opp==="2p"&&S.phase==="p1"){S.p1=pm;S.phase="p2";setHand("p","🔒");setMsg("✓ Player 1 ne chuna. Ab Player 2 ki baari!");startTimer();return}
+ S.busy=true;lock(true);setMsg("Rock... Paper... Scissors...");
+ setHand("p","✊");setHand("c","✊");shake(true);
+ const a=S.opp==="2p"?S.p1:pm,b=S.opp==="2p"?pm:aiPick();
+ setTimeout(()=>resolve(a,b),900)}
+
+function resolve(pm,cm){
+ shake(false);setHand("p",M[pm].e,M[pm].n);setHand("c",M[cm].e,M[cm].n);
+ const vs=S.opp!=="2p";let r,t,pts=1;
+ if(pm===cm){r="draw";S.d++;t="Draw! Dono ne "+M[pm].n+" chuna.";sDraw()}
+ else if(beats(pm,cm)){r="win";if(vs&&S.armD){pts=2;S.hasD=false;S.armD=false;unlock("dbl")}S.p+=pts;if(vs)S.streak++;
+  t="🎉 "+nm1()+" ne round jeeta! "+M[pm].n+" ne "+M[cm].n+" ko haraya."+(pts===2?" (Double: +2)":"");sWin()}
+ else if(vs&&S.armS){r="draw";S.d++;S.hasS=false;S.armS=false;t="🛡️ Shield ne bacha liya! Round draw.";sDraw()}
+ else{r="lose";S.c++;if(vs)S.streak=0;t="💻 "+nm2()+" ne round jeeta! "+M[cm].n+" ne "+M[pm].n+" ko haraya.";sLose()}
+ if(vs){D.games++;D.moves[pm]=(D.moves[pm]||0)+1;if(r==="win")D.wins++;
+  if(S.streak>D.best)D.best=S.streak;learn(pm);save();
+  if(r==="win"&&D.wins===1)unlock("first");if(S.streak>=5)unlock("s5");if(D.games>=25)unlock("g25")}
+ setMsg(t,r);
+ const h=$("hist");if(h.firstElementChild&&!h.firstElementChild.dataset.r)h.innerHTML="";
+ const sp=document.createElement("span");sp.dataset.r=r;sp.className=r;sp.textContent=M[pm].e+" vs "+M[cm].e;h.prepend(sp);
+ while(h.children.length>10)h.lastChild.remove();
+ S.phase="p1";S.p1=null;render();
+ const g=+S.goal;
+ if(S.p>=g||S.c>=g){lock(true);setTimeout(finish,700)}
+ else{S.busy=false;lock(false);if(S.opp==="2p")setMsg(t+"  |  Player 1, agli move chuno.",r);startTimer()}}
+
+function finish(){
+ const won=S.p>S.c,vs=S.opp!=="2p";
+ if(vs&&won){D.series++;if(S.c===0)unlock("perfect");if(S.opp==="expert")unlock("expert");save()}
+ $("oh").textContent=won?"🏆 "+nm1()+" ne series jiti!":"💻 "+nm2()+" ne series jiti";
+ $("oh").className=won?"win":"lose";
+ $("op").textContent="Final score: "+nm1()+" "+S.p+" – "+S.c+" "+nm2();
+ $("over").classList.add("show");if(won||!vs){confetti();sWin()}else sLose();render()}
+
+function reset(full){
+ clearTimer();S.p=S.c=S.d=0;S.streak=0;S.busy=false;S.phase="p1";S.p1=null;
+ S.hasS=S.hasD=true;S.armS=S.armD=false;
+ if(full){S.hist=[];S.f={};S.t1={};S.t2={}}
+ $("over").classList.remove("show");
+ setHand("p","❔");setHand("c","❔");
+ setMsg(S.opp==="2p"?"Player 1, apni move chuno!":"Apni move chuno!");
+ $("hist").innerHTML="<span>History yahan dikhegi</span>";
+ render();startTimer()}
+
+/* events */
+document.querySelectorAll(".pill").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.pill[data-k="'+b.dataset.k+'"]').forEach(x=>x.classList.remove("on"));
+ b.classList.add("on");S[b.dataset.k]=b.dataset.v;reset(b.dataset.k==="opp"||b.dataset.k==="mode")});
+$("again").onclick=()=>reset(false);
+$("pwS").onclick=()=>{if(S.hasS&&!S.busy){S.armS=!S.armS;tone(500,.06);renderPw()}};
+$("pwD").onclick=()=>{if(S.hasD&&!S.busy){S.armD=!S.armD;tone(700,.06);renderPw()}};
+$("snd").onclick=()=>{D.sound=!D.sound;save();render()};
+$("thm").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+$("nm").value=D.name||"";
+$("nm").oninput=e=>{D.name=e.target.value.trim();save();render();setHand("p",$("pe").textContent)};
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT")return;
+ const i=parseInt(e.key,10),ms=moves();
+ if(i>=1&&i<=ms.length)play(ms[i-1])});
+reset(true);
+</script>
+</body>
+</html>
